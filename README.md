@@ -1,6 +1,6 @@
-# Cost-to-Serve Teardown — Brazilian E-Commerce (Olist, ~100k orders)
+# Cost-to-Serve Teardown — Brazilian E-Commerce (Olist, 96k delivered orders)
 
-**Author:** Ichwan Ramadhanil · Cost Planning Engineer, Hino Motors (Toyota Group)
+**Author:** Ichwan Ramadhanil · Cost Planning Engineer, Hino Motors, Tokyo
 **Stack:** SQL (SQLite) · Python (loader) · Power BI (dashboard — see `/dashboard`)
 **Goal:** Decompose delivery-cost drivers in a real e-commerce logistics dataset and quantify the top-3 cost levers — the same variance-analysis workflow I run on truck platform costs at Hino, applied to cost-to-serve.
 
