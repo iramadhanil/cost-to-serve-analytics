@@ -1,0 +1,7 @@
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "BLE"]
+[lint.per-file-ignores]
+"tests/test_scripts.py" = ["E501"] # CSV text

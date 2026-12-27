@@ -1,4 +1,5 @@
 """Run every SQL file on a small made-up dataset with known answers."""
+
 import sqlite3
 from pathlib import Path
 
@@ -40,7 +41,7 @@ def con():
 def run(con, prefix):
     """Return the rows of each statement in one SQL file, without sqlite3 dot commands."""
     path = next(p for p in SQL if p.name.startswith(prefix))
-    text = "\n".join(l for l in path.read_text(encoding="utf-8").splitlines() if not l.startswith("."))
+    text = "\n".join(row for row in path.read_text(encoding="utf-8").splitlines() if not row.startswith("."))
     results, statement = [], ""
     for line in text.splitlines():
         statement += line + "\n"
