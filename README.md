@@ -1,63 +1,80 @@
-# Cost-to-Serve Teardown — Brazilian E-Commerce (Olist, 96k delivered orders)
+# Cost-to-Serve Analytics
 
-**Author:** Ichwan Ramadhanil · Applied AI Engineer (manufacturing), Tokyo
-**Stack:** SQL (SQLite) · Python (loader) · Power BI (dashboard — see `/dashboard`)
-**Goal:** Decompose delivery-cost drivers in a real e-commerce logistics dataset and quantify the top-3 cost levers — the same variance-analysis workflow I run on truck platform costs at Hino, applied to cost-to-serve.
+[![tests](https://github.com/iramadhanil/cost-to-serve-analytics/actions/workflows/tests.yml/badge.svg)](https://github.com/iramadhanil/cost-to-serve-analytics/actions/workflows/tests.yml)
 
-## Dataset
-[Olist Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) — 99,441 real orders / 112,650 order items (2016–2018) with freight values, product weights/categories, customer and seller locations, and delivery timestamps.
+Where does freight money leak in a delivery network? Seven SQL analyses of 96,478 delivered e-commerce orders, with a Power BI report and a [live web dashboard](https://iramadhanil.github.io/cost-to-serve-analytics/dashboard/).
 
-## Headline results (computed from the full dataset — see `/results`)
+**Stack:** SQL (SQLite), Python, Power BI. **Data:** public [Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), 2016 to 2018.
 
-| Metric | Value |
+## Findings
+
+| Question | Answer |
 |---|---|
-| Delivered orders analyzed | 96,478 |
-| GMV | R$13.22M |
-| Total freight | R$2.20M — **16.6% of GMV** |
-| Avg freight per order | R$22.79 |
-| Freight burden, cheapest-basket decile | **98.3% of basket value** (avg basket R$29) vs 5.1% for the largest baskets |
+| How much does delivery cost? | R$2.20M of freight on R$13.22M of sales: **16.6%**, or R$22.79 per order |
+| Where is the money? | Interstate lanes carry **75.6%** of freight and cost **76% more** per item (R$23.63 against R$13.45) |
+| Do slow deliveries cost less? | No. The slowest quarter (23.8 days) averages R$28.16 an order, the fastest (4.5 days) R$16.55 |
+| What do split orders cost? | Orders filled by several sellers average **2.1 times** the freight (R$46.67 against R$22.47). They are 1.3% of orders |
+| How much is above benchmark? | **22.5%** of freight, R$494k of R$2.2M, sits above the median for its lane |
 
-## The top-3 cost levers, quantified
+## What I would do with them
 
-**Lever 1 — Interstate lane concentration (75.6% of freight spend).**
-70,331 interstate shipments average **R$23.63** vs **R$13.45** intrastate — a **+76% premium** on three-quarters of total spend. The slowest delivery quartile (avg 23.8 days) also pays **R$28.16** avg freight vs R$16.55 in the fastest (4.5 days): long lanes are slow *and* expensive, so regionalization/consolidation improves cost and customer experience simultaneously.
+1. **Interstate lanes first.** Three quarters of the spend is there, and the slow lanes are also the expensive ones, so regional stock would help cost and speed together.
+2. **Take the sellers furthest above their lane median to a rate review.** The largest single gap is one seller on São Paulo to São Paulo: 536 items at R$25.82 against a median of R$11.86, about R$7.5k.
+3. **Check pricing and packaging for light, cheap items.** On an average electronics item freight is 68.4% of the price, on telephony 50.8%, against about 32% across all items. Weighted by sales value the same two are about 30% and 22%, so the problem is the cheap end of each category, not the whole category.
 
-**Lever 2 — Light, low-price categories with broken freight economics.**
-Electronics and telephony items carry an average item-level freight-to-price ratio of **68.4%** and **50.8%** (vs ~31% network average; on a ratio-of-sums basis they run ~30%) at R$75–84 freight per kg — pricing/packaging/regional-stocking candidates. The worst freight-to-price decile of categories alone accounts for 5.9% of network freight.
+## Method
 
-**Lever 3 — Split shipments cost 2.1x.**
-Orders fulfilled by multiple sellers ship separately and average **R$46.67 freight vs R$22.47** for single-shipment orders. Consolidating them cuts ~R$24/order on the affected volume.
+| # | Question | SQL used |
+|---|---|---|
+| [01](sql/01_data_quality.sql) | Can the data be trusted? | null, zero and duplicate checks |
+| [02](sql/02_freight_baseline.sql) | What is the baseline, and who pays most relative to the basket? | CTEs, `NTILE` |
+| [03](sql/03_cost_by_route.sql) | Which lanes drive cost? | multi-table joins, `RANK` |
+| [04](sql/04_cost_by_category.sql) | Which categories have the worst freight-to-price ratio? | joins, `NTILE` |
+| [05](sql/05_speed_vs_cost.sql) | Are slow deliveries cheaper? | date arithmetic, `NTILE` |
+| [06](sql/06_top_cost_levers.sql) | How large is each lever? | conditional aggregates |
+| [07](sql/07_seller_benchmarking.sql) | Which sellers sit above their lane's median? | medians with window functions, temp tables |
 
-**Supplier lens (analysis 07) — 22.5% of freight spend is above benchmark.**
-Benchmarking every seller against the **median freight of their own lane** ("should-cost") shows **R$494k of R$2.2M** paid above lane median; the top seller-lane pair alone carries a R$7.5k gap. This is the negotiation agenda a purchasing team would run.
+Full query results are in [results/RESULTS.md](results/RESULTS.md).
 
-## Analysis structure
-| # | Question | SQL techniques |
-|---|----------|----------------|
-| 01 | Is the data trustworthy? (row counts, nulls, duplicates) | aggregates, GROUP BY/HAVING |
-| 02 | Baseline freight % of GMV + distribution | CTEs, NTILE() deciles |
-| 03 | Which shipping lanes drive cost? | joins, CTEs, RANK() window |
-| 04 | Which categories have the worst freight economics? | multi-join, NTILE() |
-| 05 | Do customers pay more for slower delivery? | CTEs, NTILE(), date math |
-| 06 | Top-3 cost levers, quantified | everything combined |
-| 07 | Supplier should-cost benchmarking (purchasing view) | window-function medians, temp tables |
+## Dashboard
 
-## How to run
+![Power BI report](dashboard/page1_network_overview.png)
+
+The one-page Power BI report is [`logistics_kpi.pbix`](dashboard/logistics_kpi.pbix); its model and measures are described in [dashboard/README.md](dashboard/README.md).
+
+**Its KPIs differ slightly from the SQL results, on purpose.** The report leaves out orders that took more than 60 days or have no delivery date, and counts whole days:
+
+| KPI | SQL and web dashboard | Power BI report |
+|---|---|---|
+| Orders | 96,478 (web: 96,468) | 96,182 |
+| Freight % of sales | 16.6% | 16.6% |
+| Freight per order | R$22.79 | R$22.76 |
+| Average delivery days | 12.6 | 11.9 |
+| On time | 91.9% | 92.2% |
+
+The web dashboard leaves out ten orders: eight without a delivery date, and one each in September and December 2016.
+
+## Run it
+
+Needs Python 3.10+ and the `sqlite3` command line tool.
+
 ```bash
-# 1. Download the dataset from Kaggle and unzip all CSVs into ./data/
-python load_data.py                       # creates olist.db
+pip install -r requirements.txt
+# download the Olist dataset from Kaggle and unzip the CSV files into data/
+python load_data.py                                  # creates olist.db
 for f in sql/0*.sql; do sqlite3 olist.db < "$f"; done
+python dashboard/build_flat_data.py                  # tables behind the Power BI report
+pytest                                               # runs every query on a tiny made-up dataset
 ```
-Computed outputs are committed under `/results` (monthly KPIs, lane summary, category summary, full query results) so findings are reproducible and inspectable without rerunning.
 
-## Dashboard (`/dashboard`)
-**Power BI:** `logistics_kpi.pbix` — a working Power BI Desktop report (screenshot below). Two imported tables (`orders_flat` at order grain, `items_flat` at item grain), 8 DAX measures, and one page: 4 KPI cards (Freight % of GMV 16.6%, On-Time % 92.2%, Avg Freight/Order R$22.76, Avg Delivery Days 11.9), a monthly Total-Freight trend, Total Freight by customer state, and Freight-%-of-price by category. Order-grain modelling keeps on-time % and avg delivery days from being inflated by multi-item orders.
+## Limits
 
-![Power BI dashboard](dashboard/page1_network_overview.png)
+- The data shows what the customer was charged for freight, not what the carrier was paid.
+- "Above the lane median" is a benchmark, not a guaranteed saving. It does not adjust for weight or size.
+- Split orders also hold more items, so not all of the 2.1 times is avoidable.
 
-**[Live interactive web version →](https://iramadhanil.github.io/cost-to-serve-analytics/dashboard/)** — the same KPIs and drill-downs as a browser dashboard.
+## Data and licence
 
-Reproduce: `python dashboard/build_flat_data.py` regenerates the two flat tables from `/data`; the `.pbix` imports them via Power Query. Design notes and DAX in `BUILD_SPEC.md`, `powerquery_etl.pq`, `dax_measures.dax`.
+The data is published by Olist under CC BY-NC-SA 4.0 and is not stored here as raw files. The code is MIT licensed.
 
-## Why this project
-At Hino I decompose product cost into design, procurement and production drivers to hit platform target costs. This project applies the identical method — baseline → segmentation → root cause → quantified countermeasures — to e-commerce cost-to-serve, and analysis 07 applies the supplier-benchmarking half of that method (should-cost, gap-to-benchmark, negotiation targets), which is the daily language of automotive purchasing.
+By [Ichwan Ramadhanil](https://www.linkedin.com/in/iramadhanil), applied AI engineer in manufacturing, Tokyo.

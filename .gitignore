@@ -4,3 +4,5 @@ olist.db
 .DS_Store
 
 dashboard/pbix_data/
+__pycache__/
+.pytest_cache/

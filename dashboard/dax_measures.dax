@@ -1,13 +1,9 @@
--- DAX measures — create a blank table "_Measures" and add these
-Total GMV           = SUM ( OrderItems[price] )
-Total Freight       = SUM ( OrderItems[freight_value] )
-Freight % of GMV    = DIVIDE ( [Total Freight], [Total GMV] )
-Orders              = DISTINCTCOUNT ( OrderItems[order_id] )
-Avg Freight / Order = DIVIDE ( [Total Freight], [Orders] )
-Avg Delivery Days   = AVERAGE ( Orders[DeliveryDays] )
-On-Time %           = DIVIDE ( CALCULATE ( [Orders], Orders[IsOnTime] = 1 ), [Orders] )
-Freight MoM %       =
-VAR prev = CALCULATE ( [Total Freight], DATEADD ( Dates[Date], -1, MONTH ) )
-RETURN DIVIDE ( [Total Freight] - prev, prev )
-Freight per Kg      = DIVIDE ( [Total Freight], SUMX ( OrderItems, RELATED ( Products[product_weight_g] ) ) / 1000 )
-Freight % of Price  = DIVIDE ( [Total Freight], [Total GMV] )   -- use with category context
+-- The measures in logistics_kpi.pbix
+Total GMV             = SUM ( orders_flat[gmv] )
+Total Freight         = SUM ( orders_flat[freight] )
+Freight % of GMV      = DIVIDE ( SUM ( orders_flat[freight] ), SUM ( orders_flat[gmv] ) )
+Avg Freight per Order = DIVIDE ( SUM ( orders_flat[freight] ), COUNTROWS ( orders_flat ) )
+Avg Delivery Days     = AVERAGE ( orders_flat[delivery_days] )
+On-Time %             = AVERAGE ( orders_flat[is_on_time] )
+Item Freight          = SUM ( items_flat[freight_value] )
+Freight % of Price    = DIVIDE ( SUM ( items_flat[freight_value] ), SUM ( items_flat[price] ) )

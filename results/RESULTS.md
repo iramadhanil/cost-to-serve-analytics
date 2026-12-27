@@ -2,14 +2,14 @@
 
 ## 01 · Data quality
 - 112,650 order items; 0 null freight; 383 zero-freight items (0.34%)
-- 0 duplicate orders; 96,478 delivered orders (8 missing delivery timestamp, excluded)
+- 0 duplicate orders; 96,478 delivered orders. 8 of them have no delivery timestamp: they count in the cost figures and are left out of the delivery-time figures
 
 ## 02 · Baseline
 | delivered_orders | total_gmv | total_freight | freight_pct_of_gmv | avg_freight_per_order |
 |---|---|---|---|---|
 | 96,478 | R$13,221,498 | R$2,198,276 | 16.63% | R$22.79 |
 
-Freight % of basket by basket-size decile (1 = largest baskets):
+Orders sorted by freight as a share of the basket, in ten equal groups (1 = lowest share):
 | decile | avg_basket | avg_freight_pct |
 |---|---|---|
 | 1 | R$454.1 | 5.1% |
@@ -18,7 +18,7 @@ Freight % of basket by basket-size decile (1 = largest baskets):
 
 ## 03 · Lanes
 Interstate vs intrastate:
-| flow | shipments | avg_freight | share_of_freight |
+| flow | order items | avg_freight | share_of_freight |
 |---|---|---|---|
 | interstate | 70,331 | R$23.63 | 75.6% |
 | intrastate | 39,866 | R$13.45 | 24.4% |
@@ -49,9 +49,9 @@ Top lanes by total freight: SP→SP R$467k (avg R$13.20) · SP→RJ R$192k (R$20
 
 ## 07 · Supplier benchmarking
 - 22.5% of freight spend (R$493,608 of R$2,198,276) is above lane-median benchmark
-- Top negotiation targets (≥50 shipments on lane, sorted by savings if brought to median):
+- Top negotiation targets (≥50 items on lane, sorted by savings if brought to median):
 
-| seller (truncated) | lane | shipments | seller_avg | lane_median | savings_at_median |
+| seller (truncated) | lane | order items | seller_avg | lane_median | savings_at_median |
 |---|---|---|---|---|---|
 | 7c67e14... | SP→SP | 536 | R$25.82 | R$11.86 | R$7,481 |
 | 7c67e14... | SP→RJ | 260 | R$42.13 | R$17.28 | R$6,460 |

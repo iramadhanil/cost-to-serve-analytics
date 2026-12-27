@@ -23,6 +23,5 @@ SELECT speed_quartile,
        ROUND(AVG(freight), 2)         AS avg_freight
 FROM quartiled
 GROUP BY speed_quartile ORDER BY speed_quartile;
--- Expected insight: the slowest quartile often ALSO carries the highest freight
--- (long lanes are slow AND expensive) -> speed and cost are not a trade-off on
--- these lanes; regionalization improves both.
+-- Result: the slowest quartile also carries the highest freight. Long lanes are
+-- slow and expensive, so speed and cost are not a trade-off here.

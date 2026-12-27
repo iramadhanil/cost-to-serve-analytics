@@ -30,8 +30,8 @@
 </style>
 </head>
 <body>
-<h1>Logistics KPI Dashboard — Cost-to-Serve (Olist, ~100k orders)</h1>
-<div class="sub">Weekly-operational-review layout · data computed by the SQL pipeline in <a href="https://github.com/iramadhanil/cost-to-serve-analytics" style="color:var(--accent)">this repo</a> · web twin of the Power BI build (<code>BUILD_SPEC.md</code>)</div>
+<h1>Logistics KPI Dashboard — Cost-to-Serve (Olist, 96k delivered orders)</h1>
+<div class="sub">Data computed by the SQL queries in <a href="https://github.com/iramadhanil/cost-to-serve-analytics" style="color:var(--accent)">this repo</a></div>
 
 <div class="filters" id="yearFilters">
   <button data-year="all" class="active">All (2016–18)</button>
@@ -54,7 +54,7 @@
   <div class="panel">
     <h2>Top lanes by total freight spend (R$k)</h2>
     <canvas id="lanes"></canvas>
-    <div class="hint">Blue = intrastate, amber = interstate. Interstate = 75.6% of network freight at +76% avg premium.</div>
+    <div class="hint">Blue = intrastate, amber = interstate. Interstate = 75.6% of all freight, at 76% more per item than intrastate.</div>
   </div>
   <div class="panel">
     <h2>Worst categories — avg item freight-to-price %</h2>
@@ -68,7 +68,7 @@
   </div>
 </div>
 
-<footer>Data: Olist Brazilian E-Commerce Public Dataset (Kaggle) · 96,478 delivered orders, 2016–2018 · All figures computed via SQL (see <code>/sql</code>, outputs in <code>/results</code>) · Ichwan Ramadhanil</footer>
+<footer>Data: Olist Brazilian E-Commerce Public Dataset (Kaggle) · 96,478 delivered orders, 2016–2018 (ten left out on this page: eight without a delivery date, one each in Sep and Dec 2016) · All figures computed via SQL (see <code>/sql</code>, outputs in <code>/results</code>) · Ichwan Ramadhanil</footer>
 
 <script>
 const MONTHLY = [
