@@ -77,4 +77,4 @@ pytest                                               # runs every query on a tin
 
 The data is published by Olist under CC BY-NC-SA 4.0 and is not stored here as raw files. The code is MIT licensed.
 
-By [Ichwan Ramadhanil](https://www.linkedin.com/in/iramadhanil), applied AI engineer in manufacturing, Tokyo.
+By [Ichwan Ramadhanil](https://www.linkedin.com/in/iramadhanil), Forward Deployed Engineer in manufacturing, Tokyo.
